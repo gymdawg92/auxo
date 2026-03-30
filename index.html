@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitForge — AI Fitness & Nutrition Coach</title>
+  <meta name="description" content="FitForge builds your personalized workout plan, tracks your nutrition, and coaches you toward your goals — all powered by AI." />
+  <link rel="icon" href="favicon.png" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brand:    #3B82F6;
+      --brand-d:  #2563EB;
+      --bg:       #0F172A;
+      --bg2:      #1E293B;
+      --bg3:      #334155;
+      --text:     #F1F5F9;
+      --muted:    #94A3B8;
+      --border:   rgba(255,255,255,0.08);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      background: rgba(15,23,42,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .nav-logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--brand);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .nav-logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+    .nav-logo span { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      background: var(--brand); color: #fff; border: none;
+      padding: 8px 20px; border-radius: 8px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: background .2s;
+    }
+    .nav-cta:hover { background: var(--brand-d); }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 5% 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3);
+      color: #93C5FD; font-size: 0.8rem; font-weight: 600;
+      padding: 6px 14px; border-radius: 100px; margin-bottom: 28px;
+      letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .hero h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 800; line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 800px;
+      margin-bottom: 24px;
+    }
+    .hero h1 span { color: var(--brand); }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted); max-width: 540px;
+      margin-bottom: 48px; line-height: 1.7;
+    }
+    .hero-ctas { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--brand); color: #fff;
+      padding: 14px 28px; border-radius: 12px;
+      font-weight: 700; font-size: 1rem; text-decoration: none;
+      transition: background .2s, transform .15s;
+    }
+    .btn-primary:hover { background: var(--brand-d); transform: translateY(-1px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--bg2); color: var(--text);
+      border: 1px solid var(--border);
+      padding: 14px 28px; border-radius: 12px;
+      font-weight: 600; font-size: 1rem; text-decoration: none;
+      transition: background .2s;
+    }
+    .btn-secondary:hover { background: var(--bg3); }
+    .store-badges {
+      display: flex; gap: 12px; flex-wrap: wrap;
+      justify-content: center; margin-top: 48px;
+    }
+    .store-badge {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 20px;
+      text-decoration: none; color: var(--text);
+      transition: border-color .2s;
+    }
+    .store-badge:hover { border-color: var(--brand); }
+    .store-badge svg { width: 24px; height: 24px; fill: var(--text); }
+    .store-badge-text { display: flex; flex-direction: column; }
+    .store-badge-text small { font-size: 0.7rem; color: var(--muted); }
+    .store-badge-text span { font-size: 0.95rem; font-weight: 600; }
+
+    /* ── Features ── */
+    section { padding: 100px 5%; }
+    .section-label {
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--brand);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800; line-height: 1.2;
+      letter-spacing: -0.02em; margin-bottom: 16px;
+    }
+    .section-sub { color: var(--muted); font-size: 1.05rem; max-width: 500px; }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px; margin-top: 60px;
+    }
+    .feature-card {
+      background: var(--bg2); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px;
+      transition: border-color .2s, transform .2s;
+    }
+    .feature-card:hover { border-color: rgba(59,130,246,0.4); transform: translateY(-2px); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(59,130,246,0.12);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+    }
+    .feature-icon svg { width: 24px; height: 24px; stroke: var(--brand); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .feature-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
+    .feature-card p { color: var(--muted); font-size: 0.95rem; line-height: 1.6; }
+
+    /* ── How it works ── */
+    .how-bg { background: var(--bg2); }
+    .steps { display: flex; flex-direction: column; gap: 0; margin-top: 60px; max-width: 640px; }
+    .step { display: flex; gap: 24px; position: relative; padding-bottom: 40px; }
+    .step:last-child { padding-bottom: 0; }
+    .step-line {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--brand); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+    }
+    .step-connector {
+      width: 2px; flex: 1; background: var(--border); margin-top: 8px;
+    }
+    .step:last-child .step-connector { display: none; }
+    .step-content { padding-top: 8px; }
+    .step-content h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .step-content p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── Social proof ── */
+    .stats-row {
+      display: flex; gap: 0; flex-wrap: wrap;
+      border: 1px solid var(--border); border-radius: 20px;
+      overflow: hidden; margin-top: 60px;
+    }
+    .stat-item {
+      flex: 1; min-width: 180px;
+      padding: 40px 32px; text-align: center;
+      border-right: 1px solid var(--border);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-size: 2.6rem; font-weight: 800;
+      color: var(--brand); letter-spacing: -0.03em;
+    }
+    .stat-label { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+
+    /* ── CTA ── */
+    .cta-section {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(59,130,246,0.05) 100%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cta-section h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin-bottom: 16px; }
+    .cta-section p { color: var(--muted); font-size: 1.05rem; margin-bottom: 40px; }
+
+    /* ── Footer ── */
+    footer {
+      padding: 48px 5%;
+      display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between;
+      gap: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; }
+    .footer-brand span { color: var(--muted); font-size: 0.85rem; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color .2s; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .stat-item { min-width: 140px; padding: 28px 20px; }
+      .stat-num { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16M12 16v4"/></svg>
+    </div>
+    <span>FitForge</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how-it-works">How it works</a></li>
+    <li><a href="privacy.html">Privacy</a></li>
+  </ul>
+  <a href="#download" class="nav-cta">Download</a>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-badge">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    Powered by Claude AI
+  </div>
+  <h1>Your personal fitness coach,<br><span>built around you.</span></h1>
+  <p>FitForge generates a personalized workout plan, tracks your nutrition, and gives you an AI coach that knows your goals — all in one app.</p>
+  <div class="hero-ctas">
+    <a href="#download" class="btn-primary">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/><path d="M8 12l4 4 4-4M12 8v8"/></svg>
+      Download Free
+    </a>
+    <a href="#features" class="btn-secondary">See features</a>
+  </div>
+  <div class="store-badges" id="download">
+    <a href="#" class="store-badge">
+      <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      <div class="store-badge-text">
+        <small>Download on the</small>
+        <span>App Store</span>
+      </div>
+    </a>
+    <a href="#" class="store-badge">
+      <svg viewBox="0 0 24 24"><path d="M3.18 23.76a2.47 2.47 0 0 0 2.65-.27l.06-.05 12.34-7.13-.06-.06-3.03-3.03-11.96 10.54zM20.67 10.01L17.6 8.21l-3.4 3.38 3.4 3.38 3.09-1.82a2.46 2.46 0 0 0 0-4.27-.27-.16.01-.16 0 0-.02-.87zM3.15.24a2.46 2.46 0 0 0-.97 2v19.5a2.46 2.46 0 0 0 .97 2l.1.09L14.5 12.03v-.07L3.25.15l-.1.09z"/></svg>
+      <div class="store-badge-text">
+        <small>Get it on</small>
+        <span>Google Play</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-label">Features</div>
+  <div class="section-title">Everything you need to<br>hit your goals</div>
+  <p class="section-sub">Built for people who are serious about their fitness — without being overwhelming.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <h3>AI Workout Plans</h3>
+      <p>Tell us your goal, equipment, and schedule. Claude AI builds a personalized weekly plan — and regenerates it as you progress.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <h3>Nutrition Tracking</h3>
+      <p>Log meals in seconds. Scan food photos with AI to instantly identify ingredients and macros. Browse 7 days of history.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <h3>AI Coach Chat</h3>
+      <p>Ask anything — form tips, plateau advice, meal suggestions. Your coach knows your profile and gives answers tailored to you.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+      </div>
+      <h3>Progress Tracking</h3>
+      <p>Weight trends, calorie history, workout streaks, and achievements. See your progress at a glance and stay motivated.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      </div>
+      <h3>Apple Health Sync</h3>
+      <p>FitForge reads your weight data and writes completed workouts directly to Apple Health — no manual syncing needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+      </div>
+      <h3>AI Meal Plans</h3>
+      <p>Generate a full 7-day personalised meal plan matched to your calories, diet type, cooking skill, and budget. Log any meal with one tap.</p>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section id="how-it-works" class="how-bg">
+  <div class="section-label">How it works</div>
+  <div class="section-title">Up and running in minutes</div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num">1</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h3>Set up your profile</h3>
+        <p>Tell FitForge your goal, fitness level, equipment, diet preferences, and schedule. Takes about 3 minutes.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num">2</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h3>Get your AI plan</h3>
+        <p>Claude AI generates a fully personalised workout plan and meal plan based on everything you told it.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num">3</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h3>Train, eat, log</h3>
+        <p>Follow your plan, log your workouts and meals, and check in with your AI coach whenever you need guidance.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-line">
+        <div class="step-num">4</div>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-content">
+        <h3>Watch the results</h3>
+        <p>Track your weight trend, workout history, and achievements. Your plan adapts as you get stronger.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section>
+  <div class="stats-row">
+    <div class="stat-item">
+      <div class="stat-num">7</div>
+      <div class="stat-label">AI-powered features</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">3 min</div>
+      <div class="stat-label">Setup time</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">iOS + Android</div>
+      <div class="stat-label">Available on both platforms</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">Free</div>
+      <div class="stat-label">To download</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Start building your best self.</h2>
+  <p>Download FitForge free and get your personalised plan in minutes.</p>
+  <div class="hero-ctas">
+    <a href="#download" class="btn-primary">Download Free</a>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-brand">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:#fff"><path d="M6 4v6a6 6 0 0 0 12 0V4M4 20h16M12 16v4"/></svg>
+    </div>
+    <span>© 2026 Hatchworks. All rights reserved.</span>
+  </div>
+  <div class="footer-links">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="mailto:support@fitforge.app">Support</a>
+  </div>
+</footer>
+
+</body>
+</html>
